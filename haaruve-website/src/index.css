@@ -1,0 +1,220 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  /* Motion tokens: one easing for every reveal and opening on the site. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* A link or button the keyboard scrolls to stops clear of the fixed 72px nav. #reel lands just under it too. */
+a,
+button {
+  scroll-margin-top: 6rem;
+  scroll-margin-bottom: 1.5rem;
+}
+
+/* One focus ring for everything the keyboard can reach. */
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+dialog {
+  overscroll-behavior: contain;
+}
+
+/* iPhones in Low Power Mode draw a play symbol over a waiting video; the poster alone is wanted. */
+video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+}
+
+/* Eased fade to black. Opacity follows an ease-in-out curve instead of a straight line, so neither end of the fade shows
+   as a band and the picture keeps its own colour for longer. --dir: direction (dark end last), --a: darkest opacity,
+   --s / --e: where along the direction the fade starts and ends (after --e it stays dark). */
+.scrim {
+  background-image: linear-gradient(
+    var(--dir, to bottom),
+    rgb(0 0 0 / 0) var(--s, 0%),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.013)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.081),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.049)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.155),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.104)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.225),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.175)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.29),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.259)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.353),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.352)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.412),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.45)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.471),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.55)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.529),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.648)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.588),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.741)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.647),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.825)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.71),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.896)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.775),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.951)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.845),
+    rgb(0 0 0 / calc(var(--a, 1) * 0.987)) calc(var(--s, 0%) + (var(--e, 100%) - var(--s, 0%)) * 0.919),
+    rgb(0 0 0 / var(--a, 1)) var(--e, 100%)
+  );
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #000;
+  /* Nothing may widen the page sideways. At very large text sizes a long word breaks instead of being cut off. */
+  overflow-x: clip;
+  overflow-wrap: break-word;
+}
+
+/* Our work shelf: with a mouse, the rest of the row steps back from the poster being looked at. */
+@media (hover: hover) {
+  .shelf > div {
+    transition: opacity 0.45s var(--ease-out);
+  }
+  .shelf:has(> div:hover) > div:not(:hover) {
+    opacity: 0.45;
+  }
+}
+
+/* "See more": the new posters arrive one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .shelf-in {
+    animation: fadeSlideUp 0.7s var(--ease-out) backwards;
+    animation-delay: calc(var(--i) * 90ms);
+  }
+}
+
+/* Gliding anchor jumps. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Scroll-driven motion. Without support or with reduced motion, everything simply sits in place. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Story words light up as they are read. */
+    .story-word {
+      animation: storyLight linear both;
+      animation-timeline: view();
+      animation-range: cover 5% cover 32%;
+    }
+
+    /* Titles rise into place. */
+    .story-rise {
+      animation: fadeSlideUp linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+
+    /* Full-screen photos settle from 112% to 100%, like a slow camera push. */
+    .push {
+      animation: push linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+
+@keyframes storyLight {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes push {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Logo strip: each copy moves its own width, so the second copy lands exactly where the first began. */
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Poster preview card growing out of the poster. */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.62);
+  }
+}
+
+/* A figure's digit locking in (Stats). */
+@keyframes lock {
+  from { transform: scale(1.5); filter: blur(5px); opacity: 0.3; text-shadow: 0 0 22px rgb(255 255 255 / 0.9); }
+  to { transform: none; filter: none; opacity: 1; text-shadow: 0 0 0 transparent; }
+}
+
+/* Drifting lights on the finale. */
+.spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #e9f58a;
+  box-shadow: 0 0 10px 3px rgb(214 235 90 / 0.55);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spark { animation: drift linear infinite; }
+}
+@keyframes drift {
+  20%, 70% { opacity: 0.9; }
+  to { transform: translate(var(--x), -140px); opacity: 0; }
+}
+
+/* Tall screens would crop the wordmark in the landing film, so there it sits in a 4:5 window, melting into black. */
+@media (max-aspect-ratio: 4/5) {
+  .hero-film {
+    top: 50%;
+    bottom: auto;
+    height: 125vw;
+    translate: 0 -50%;
+    -webkit-mask-image: linear-gradient(transparent, black 18%, black 82%, transparent);
+    mask-image: linear-gradient(transparent, black 18%, black 82%, transparent);
+  }
+}
+
+/* The cyclist page. The picture covers the screen and is placed so the top of the helmet (42% down the photo) stays
+   below the headline and button, however wide or short the window is. */
+.rider img {
+  --h: max(100cqh, 65.43cqw);
+  height: var(--h);
+  bottom: auto;
+  top: max(100cqh - var(--h), min(0px, 46cqh - 0.42 * var(--h)));
+}
+@media (max-aspect-ratio: 3/4) {
+  .rider img {
+    --h: max(100cqh, 133.33cqw);
+  }
+}
