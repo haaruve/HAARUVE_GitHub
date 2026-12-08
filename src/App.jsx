@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import Home from './Home.jsx'
 import useViewportVideo from './useOffscreenPause.js'
@@ -15,7 +15,9 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false)
   const video = useRef(null)
   const [paused, setPaused] = useState(REDUCED)
-  const toggleVideo = useViewportVideo(video)
+  const [refused, setRefused] = useState(false)
+  const refuse = useCallback(() => setRefused(true), [])
+  const toggleVideo = useViewportVideo(video, refuse)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -37,11 +39,19 @@ export default function App() {
         autoPlay={!REDUCED}
         onPlay={() => setPaused(false)}
         onPause={() => setPaused(true)}
+        onPlaying={() => setRefused(false)}
         poster="assets/hero-poster.jpg"
         muted
         loop
         playsInline
       />
+      {/* Autoplay refused (iPhone Low Power Mode, data savers): the same film as a moving picture, which needs no tap. */}
+      {refused && (
+        <picture>
+          <source media="(max-aspect-ratio: 4/5)" srcSet="assets/hero-loop-tall.webp" />
+          <img src="assets/hero-loop-wide.webp" alt="" className="hero-film absolute inset-0 h-full w-full object-cover object-center" />
+        </picture>
+      )}
       {/* Eased shading: a little at the top for the nav, and a short fade at the bottom into the black page below. */}
       <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 top-0 h-[22%] [--a:.45] [--dir:to_top]" />
       <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 bottom-0 h-[22%]" />
