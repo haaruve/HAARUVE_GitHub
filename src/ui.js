@@ -4,7 +4,7 @@ export const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Page margins that line up with the nav, and one section padding.
 export const WRAP = 'px-6 md:px-12 lg:px-16'
-export const SECTION = `${WRAP} pb-16 pt-24 md:py-24`
+export const SECTION = `${WRAP} pb-16 pt-20 md:py-24`
 // The line under a title.
 export const BODY = 'text-balance text-base leading-normal md:text-[17px]'
 // The main action: a white pill.

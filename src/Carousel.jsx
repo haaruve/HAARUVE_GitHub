@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { X } from 'lucide-react'
+import { ArrowRight, X } from 'lucide-react'
 import { src } from './content.js'
+import { BUTTON } from './ui.js'
 
 // One discipline's picture and write-up, full screen over the page.
 export default function Carousel({ area, onClose }) {
@@ -39,6 +40,15 @@ export default function Carousel({ area, onClose }) {
               <h2 className="text-title">{area.title}</h2>
               <p className="mt-3 text-[15px] text-white/70">{area.line}</p>
               <p className="mt-4 text-lg leading-snug text-white">{area.about}</p>
+              {/* The next step: the work itself, or a conversation. */}
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href={area.work} onClick={(e) => (e.preventDefault(), onClose(area.work))} className={BUTTON}>
+                  See the work <ArrowRight size={16} />
+                </a>
+                <a href="#contact" onClick={(e) => (e.preventDefault(), onClose('#contact'))} className="inline-flex h-11 items-center rounded-full px-6 text-sm font-medium ring-1 ring-inset ring-white/30 transition-colors duration-300 hover:bg-white hover:text-black">
+                  Start a conversation
+                </a>
+              </div>
             </div>
           </figcaption>
         </figure>

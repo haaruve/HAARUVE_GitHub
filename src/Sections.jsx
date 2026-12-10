@@ -11,6 +11,9 @@ import { BODY, BUTTON, REDUCED, SECTION, SKIP, WRAP } from './ui.js'
 const FRAMED = window.self !== window.top
 // Muted hover previews only with a mouse, motion allowed and no data saver.
 const PEEK = !FRAMED && matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches && !navigator.connection?.saveData
+// When the page last scrolled: a preview that a scroll slid under the mouse is not an intentional hover.
+let lastScroll = 0
+if (PEEK) addEventListener('scroll', () => (lastScroll = performance.now()), { passive: true })
 
 // The numbers band and the logo strip under it are the same height.
 const BAND = 'flex h-[4.75rem] items-center md:h-[7.75rem] short:h-[6.25rem]'
@@ -34,8 +37,8 @@ const Lit = ({ text }) =>
     </Fragment>
   ))
 
-const Action = ({ cta, href, dark }) => (
-  <a href={href} className={`${BUTTON} mt-6 ${dark ? '!bg-[#0b141c] !text-white' : ''}`}>
+const Action = ({ cta, href }) => (
+  <a href={href} className={`${BUTTON} mt-6`}>
     {cta} <ArrowRight size={16} />
   </a>
 )
@@ -60,7 +63,7 @@ const Fireflies = ({ pool = true }) => (
   </div>
 )
 
-function Interlude({ img, srcSet, sizes, tall, alt, pos = '', box, shade = [], title, line, cta, href, sky, sparks }) {
+function Interlude({ img, srcSet, sizes, tall, alt, pos = '', box, shade = [], title, line, cta, href, ground, sparks, stack }) {
   const picture = (
     <picture>
       {tall && <source media="(max-aspect-ratio: 3/4)" srcSet={tall} sizes="100vw" />}
@@ -68,17 +71,52 @@ function Interlude({ img, srcSet, sizes, tall, alt, pos = '', box, shade = [], t
     </picture>
   )
   const shades = shade.map((s) => <div key={s} aria-hidden="true" className={`scrim pointer-events-none absolute inset-0 ${s}`} />)
-  if (sky)
+  const words = (
+    <>
+      <h2 className="story-rise max-w-[12ch] text-balance text-title">{title}</h2>
+      <div className="mt-5">
+        <p className={`max-w-[24rem] ${BODY} text-white/85`}>{line}</p>
+        <Action cta={cta} href={href} />
+      </div>
+    </>
+  )
+  // Portrait screens: the photo in its own frame and the words directly under it, one block. Landscape: full screen,
+  // the words to the right over the photo's soft background, shaded from the right so they read over the pale turban.
+  if (stack)
     return (
-      <section className="rider relative h-[100svh] min-h-[600px] overflow-hidden bg-[#a9c1d9] [container-type:size]">
-        {picture}
-        <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 bottom-0 h-[clamp(2.5rem,10%,6rem)]" />
-        <div className="relative flex flex-col items-center px-6 pt-[calc(72px+3svh)] text-center text-[#0b141c]">
-          <h2 className="story-rise whitespace-pre-line text-title lg:whitespace-normal">{title}</h2>
-          <Action cta={cta} href={href} dark />
+      <section className="relative overflow-hidden bg-black landscape:h-[100svh] landscape:min-h-[560px]">
+        <div className="relative portrait:aspect-[4/5] sm:portrait:aspect-[4/3] landscape:absolute landscape:inset-0">
+          <picture>
+            <source media="(orientation: portrait) and (max-width: 639px)" srcSet={tall} sizes="100vw" />
+            <img src={src(img)} srcSet={srcSet} sizes={sizes} alt={alt} loading="lazy" className="push absolute inset-0 h-full w-full object-cover object-left" />
+          </picture>
+          <div aria-hidden="true" className="scrim pointer-events-none absolute inset-0 hidden [--a:.9] [--dir:to_right] [--s:36%] [--e:76%] landscape:block" />
+          <Seams />
+        </div>
+        <div className="relative px-6 pb-16 pt-6 sm:px-12 landscape:absolute landscape:inset-y-0 landscape:right-0 landscape:flex landscape:w-[min(46%,34rem)] landscape:flex-col landscape:justify-center landscape:px-0 landscape:pb-0 landscape:pr-8 lg:pr-[80px]">
+          <div>{words}</div>
         </div>
       </section>
     )
+  // One title in two halves that frame the walk: "Epic World." in the sky above the shepherd's head, "Epic Stories." on
+  // the ground below his feet, Explore under it. One heading for screen readers.
+  if (ground) {
+    const [sky, earth] = title.split(/(?<=\.) /)
+    return (
+      <section className="relative h-[100svh] min-h-[560px] overflow-hidden bg-black">
+        {picture}
+        <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 top-0 h-[40%] [--a:.55] [--dir:to_top]" />
+        <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 bottom-0 h-[40%] [--a:.7]" />
+        <Seams />
+        <div className="relative flex h-full flex-col items-center px-4 pb-[max(4.5rem,11svh)] pt-[4.75rem] text-center md:pt-24">
+          <h2 className="story-rise flex flex-1 flex-col justify-between text-[clamp(2.25rem,min(11vw,5.5svh),6rem)] font-semibold leading-none tracking-[-0.035em]">
+            <span>{sky}</span> <span>{earth}</span>
+          </h2>
+          <Action cta={cta} href={href} />
+        </div>
+      </section>
+    )
+  }
   return (
     <section className="relative h-[100svh] min-h-[600px] overflow-hidden bg-black">
       {picture}
@@ -87,13 +125,7 @@ function Interlude({ img, srcSet, sizes, tall, alt, pos = '', box, shade = [], t
       {sparks && <Fireflies />}
       <div className={`relative flex h-full flex-col px-6 ${box}`}>
         {/* One block, so the title and the words under it share a left edge wherever the box sits. */}
-        <div>
-          <h2 className="story-rise max-w-[12ch] text-balance text-title">{title}</h2>
-          <div className="mt-5">
-            <p className={`max-w-[24rem] ${BODY} text-white/85`}>{line}</p>
-            <Action cta={cta} href={href} />
-          </div>
-        </div>
+        <div>{words}</div>
       </div>
     </section>
   )
@@ -101,55 +133,24 @@ function Interlude({ img, srcSet, sizes, tall, alt, pos = '', box, shade = [], t
 
 // The Museum of Solutions room (the owner's picture), held still. Phones and portrait tablets see the whole picture
 // under the words; wide screens get it edge to edge with the words on it.
-// One side of a gold laurel: pairs of leaves along a curve from the stem's foot to its tip.
-const LEAVES = Array.from({ length: 8 }, (_, i) => {
-  const t = 0.07 + i * 0.118
-  const at = (a, b, c, d) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d
-  const slope = (a, b, c, d) => (1 - t) ** 2 * (b - a) + 2 * (1 - t) * t * (c - b) + t ** 2 * (d - c)
-  const x = at(40, 4, 2, 24), y = at(94, 82, 34, 6)
-  return { x, y, angle: (Math.atan2(slope(40, 4, 2, 24), -slope(94, 82, 34, 6)) * 180) / Math.PI, size: 1 - i * 0.045 }
-})
-const Laurel = ({ flip }) => (
-  <svg viewBox="-8 -6 56 106" aria-hidden="true" className={`h-[15cqw] w-[7.9cqw] shrink-0 lg:h-32 lg:w-[4.2rem] ${flip ? '-scale-x-100' : ''}`}>
-    <linearGradient id={flip ? 'gold-r' : 'gold-l'} x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
-      <stop offset="0" stopColor="#f8e3a1" />
-      <stop offset=".5" stopColor="#d9ac4a" />
-      <stop offset="1" stopColor="#f1d483" />
-    </linearGradient>
-    <path d="M40 94C4 82 2 34 24 6" fill="none" stroke="#d9ac4a" strokeWidth="1.2" />
-    <g fill={`url(#${flip ? 'gold-r' : 'gold-l'})`}>
-      {LEAVES.map(({ x, y, angle, size }) =>
-        [-44, 44].map((side) => <path key={`${y}${side}`} d="M0 0C-5 -4 -4.5 -12 0 -17C4.5 -12 5 -4 0 0Z" transform={`translate(${x} ${y}) rotate(${angle + side}) scale(${size})`} />),
-      )}
-      <path d="M0 0C-5 -4 -4.5 -12 0 -17C4.5 -12 5 -4 0 0Z" transform="translate(24 7) rotate(32) scale(.7)" />
-    </g>
-  </svg>
-)
-
 function Vision({ onPlay }) {
   return (
-    <section aria-labelledby="vision" className="relative overflow-hidden bg-black pt-16 lg:h-[100svh] lg:min-h-[600px] lg:pt-0">
-      <div className="relative z-10 px-6 text-center lg:px-[100px] lg:pt-28 lg:text-left">
+    <section id="frame" aria-labelledby="vision" className="relative scroll-mt-12 overflow-hidden bg-black pt-12 wide:scroll-mt-0 wide:h-[100svh] wide:min-h-[600px] wide:pt-0">
+      <div className="relative z-10 px-6 text-center wide:px-[100px] wide:pt-28 wide:text-left">
         <h2 id="vision" className="story-rise text-balance text-title">Beyond the frame</h2>
-        <p className={`mx-auto mt-4 max-w-[24rem] ${BODY} text-white/75 lg:mx-0`}>From the team behind HAARUVE, a film for the Museum of Solutions, Mumbai.</p>
+        {/* The TIME list named the museum, not HAARUVE; the line says so. */}
+        <p className={`mx-auto mt-4 max-w-[26rem] ${BODY} text-white/75 wide:mx-0`}>Our storytelling forms part of one of TIME’s World’s Greatest Places 2024 — the Museum of Solutions, Mumbai.</p>
         <button type="button" onClick={onPlay} className={`${BUTTON} mt-6`}>
           <Play size={16} className="fill-current" /> Watch the trailer
         </button>
       </div>
-      <figure className="relative mt-10 [container-type:inline-size] lg:absolute lg:inset-0 lg:mt-0">
-        <img src={src('muso-room')} alt="Children watching a sea turtle swim across the curved screen at the Museum of Solutions" width="1672" height="941" loading="lazy" className="aspect-video w-full object-cover lg:aspect-auto lg:h-full" />
+      {/* Portrait screens: a square crop (4:3 on tablets) around the children and the turtle, its dark ceiling slid up
+          under the button so the words and the room read as one frame. */}
+      <figure className="relative mt-10 portrait:-mt-14 wide:absolute wide:inset-0 wide:mt-0">
+        <img src={src('muso-room')} alt="Children watching a sea turtle swim across the curved screen at the Museum of Solutions" width="1672" height="941" loading="lazy" className="aspect-video w-full object-cover object-[44%_50%] portrait:aspect-square sm:portrait:aspect-[4/3] wide:aspect-auto wide:h-full" />
+        <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 top-0 hidden h-[30%] [--dir:to_top] portrait:block wide:hidden" />
         <Seams />
-        <div aria-hidden="true" className="scrim absolute inset-0 hidden [--a:.7] [--dir:to_top_left] [--s:48%] lg:block" />
-        {/* Same corner of the picture on every screen: below lg it scales with the picture's width, clear of the children. */}
-        <figcaption className="absolute bottom-[3cqw] right-[1.5cqw] z-10 flex items-center gap-[1cqw] text-center text-white [text-shadow:0_1px_10px_rgba(0,0,0,.85)] lg:bottom-28 lg:right-[100px] lg:gap-3">
-          <Laurel />
-          <span className="leading-tight">
-            <img src="assets/time-logo.svg" alt="TIME" width="298" height="92" className="mx-auto h-[5cqw] w-auto drop-shadow-[0_1px_10px_rgba(0,0,0,.85)] lg:h-11" />
-            <span className="mt-[1cqw] block text-[length:max(9px,3cqw)] font-semibold text-[#f6dc92] lg:mt-1.5 lg:text-lg">World’s 100 <br className="lg:hidden" />Greatest Places</span>
-            <span className="mt-0.5 block text-[length:max(8px,2.4cqw)] text-white/90 lg:text-[15px]">Museum of Solutions<span className="hidden lg:inline"> · </span><br className="lg:hidden" />2024</span>
-          </span>
-          <Laurel flip />
-        </figcaption>
+        <div aria-hidden="true" className="scrim absolute inset-0 hidden [--a:.7] [--dir:to_top_left] [--s:48%] wide:block" />
       </figure>
     </section>
   )
@@ -276,7 +277,7 @@ function Shelf({ onPlay }) {
   return (
     <section id="work" className={`${SECTION} relative overflow-x-clip`}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[38rem] bg-[radial-gradient(ellipse_55%_70%_at_50%_0%,rgba(255,236,210,.08),transparent_75%)]" />
-      <Head center title="Our work" line="Handpicked minds. Exceptional craft." />
+      <Head center title="Our work" line="Imagined. Curated. Delivered." />
       <div id="shelf" className="shelf relative mx-auto mt-14 grid max-w-md grid-cols-2 gap-x-4 gap-y-12 sm:max-w-[44rem] sm:gap-x-8 lg:mt-20 lg:max-w-[80rem] lg:grid-cols-4 lg:gap-x-10 lg:gap-y-20">
         {(more ? [...WORK, ...MORE] : WORK).map((p, i) => (
           <div key={p.title} style={{ '--i': i % 4 }} className={`group/tile relative min-w-0 ${i >= WORK.length ? 'shelf-in' : ''}`}>
@@ -384,7 +385,8 @@ function Poster({ title, kind, by, brief, img, full, fit, yt, vimeo, href, onPla
   const start = (e) => {
     const r = e.currentTarget.getBoundingClientRect()
     const side = r.left < innerWidth * 0.22 ? 'left' : r.right > innerWidth * 0.78 ? 'right' : 'center'
-    timer.current = setTimeout(() => setSide(side), 450)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => performance.now() - lastScroll > 400 && setSide(side), 450)
   }
   // Focus the poster first so closing the player returns there, even when the preview card was clicked.
   const inPage = Boolean(brief || (play && !FRAMED))
@@ -422,14 +424,13 @@ function Poster({ title, kind, by, brief, img, full, fit, yt, vimeo, href, onPla
         )}
       </div>
       {side && <Peek {...{ title, kind, by, brief, img, yt, vimeo, play, link, side, open }} />}
-      <h3 className={`relative font-medium leading-snug ${small ? 'mt-2 break-words text-xs sm:text-[13px]' : 'mt-3 text-base'}`}>{title}</h3>
-      <p className={`relative mt-0.5 text-white/55 ${small ? 'hidden text-xs sm:block' : 'text-balance text-xs sm:text-[13px]'}`}>{kind}</p>
+      <h3 className={`relative font-medium leading-snug ${small ? 'mt-2.5 text-balance text-center text-[13px] [overflow-wrap:anywhere]' : 'mt-3 text-base'}`}>{title}</h3>
+      <p className={`relative mt-0.5 text-balance text-white/55 ${small ? 'text-center text-xs leading-snug sm:text-[13px]' : 'text-xs sm:text-[13px]'}`}>{kind}</p>
     </article>
   )
 }
 
 // Reel: the owner's temporary video, looping and muted, until the final one is supplied.
-// The nav's "Our work" lands here (#reel), just under the nav, with Previous work's heading above, out of view.
 function Reel() {
   const video = useRef(null)
   const [playing, setPlaying] = useState(false)
@@ -527,10 +528,38 @@ function Contact() {
 }
 
 // The YouTube player exists only while the dialog is open.
+// Set while a closed player's history entry is being stepped off (see Player).
+let unwinding = null
+
 function Player({ video, onClose }) {
   const ref = useRef(null)
   useEffect(() => {
-    if (video) ref.current.showModal()
+    if (!video) return
+    const d = ref.current
+    d.showModal()
+    // One history entry, so the phone's Back button closes the player instead of leaving the site. Closing steps back off
+    // that entry; the step is asynchronous, so a player opened meanwhile waits for it rather than being closed by it.
+    let live = true
+    let pushed = false
+    const back = () => d.open && d.close()
+    const start = () => {
+      if (!live) return
+      history.pushState({ player: true }, '')
+      pushed = true
+      addEventListener('popstate', back)
+    }
+    if (unwinding) unwinding.then(start)
+    else start()
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      live = false
+      removeEventListener('popstate', back)
+      document.documentElement.style.overflow = ''
+      if (pushed && history.state?.player) {
+        unwinding = new Promise((done) => addEventListener('popstate', () => ((unwinding = null), done()), { once: true }))
+        history.back()
+      }
+    }
   }, [video])
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && ref.current.close()} aria-label={video?.title} className="m-auto w-[min(92vw,64rem)] bg-transparent text-white backdrop:bg-black/90">
@@ -572,9 +601,6 @@ function Player({ video, onClose }) {
 export default function Sections() {
   const [video, setVideo] = useState(null)
   const [lit, setLit] = useState(0) // the opened-out Horizon tile
-  // True while an "Explore …" button is steering: the page scrolls under a resting mouse, and that must not hand the
-  // opened-out state to whichever tile slides beneath it. The next real mouse movement over a tile ends it.
-  const steering = useRef(false)
   // "Watch the trailer" on Beyond the frame plays the same film as the Homecoming tile in Previous work.
   const playTrailer = () => {
     const film = FILMS.find((f) => f.title.startsWith('Homecoming'))
@@ -591,46 +617,50 @@ export default function Sections() {
       const link = e.target.closest('a[href^="#explore-"]')
       if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return
       e.preventDefault()
-      const open = () => {
-        openedAt = scrollY
-        history.pushState({ explore: link.hash }, '')
-        setArea(keyed(link.hash))
-      }
-      // An interlude's "Explore …" button first travels to its tile in Horizon to horizon and opens the tile out, so the
-      // picture grows from that tile and closing it leaves the visitor there.
-      const tile = document.querySelector(`#horizon a[href="${link.hash}"]`)
-      if (!tile || link === tile) return open()
-      steering.current = true
-      setLit(AREAS.findIndex((a) => link.hash === `#explore-${a.key}`))
-      const r = tile.getBoundingClientRect()
-      if (REDUCED || Math.abs(r.top + r.height / 2 - innerHeight / 2) < 8) {
-        tile.scrollIntoView({ block: 'center', behavior: 'instant' })
-        return open()
-      }
-      let done = false
-      const go = () => {
-        if (done) return
-        done = true
-        removeEventListener('scrollend', go)
-        open()
-      }
-      addEventListener('scrollend', go)
-      setTimeout(go, 1200) // for browsers without the scrollend event
-      tile.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      // Opens straight away over the page, wherever the visitor is; closing puts the button they pressed back where it
+      // was on screen (pictures loading meanwhile may have moved the page under it).
+      openedAt = { link, top: link.getBoundingClientRect().top }
+      history.pushState({ explore: link.hash }, '')
+      setArea(keyed(link.hash))
     }
     const onPop = () => {
       const next = keyed(history.state?.explore ?? location.hash)
       setArea(next)
+      // A service page's "See the work" or "Start a conversation" closed it; go there instead of back to where it opened.
+      if (!next && leaving.current) {
+        const to = leaving.current
+        leaving.current = null
+        openedAt = null
+        const go = () => document.querySelector(to)?.scrollIntoView({ behavior: 'instant' })
+        // Safari hands focus back to the button that opened the page a moment later, scrolling to it; land again after that.
+        return (after.current = () => (history.replaceState(null, '', to), go(), requestAnimationFrame(() => requestAnimationFrame(go))))
+      }
       // Going back to an address ending in #section makes the browser glide there; put the page back where it was.
-      const y = openedAt
-      if (!next && y !== null) setTimeout(() => scrollTo({ top: y, behavior: 'instant' }))
+      const at = openedAt
+      if (!next && at) {
+        openedAt = null
+        const put = () => scrollTo({ top: scrollY + at.link.getBoundingClientRect().top - at.top, behavior: 'instant' })
+        // Firefox's layout is still settling as the page closes (heights read wrong for a frame), so measure again after it.
+        after.current = () => (put(), requestAnimationFrame(() => requestAnimationFrame(put)))
+      }
     }
     addEventListener('click', onClick)
     addEventListener('popstate', onPop)
     return () => (removeEventListener('click', onClick), removeEventListener('popstate', onPop))
   }, [])
-  const closeArea = () => {
+  // Where to scroll once a service page has closed, after the page's own clean-up.
+  const after = useRef(null)
+  useEffect(() => {
+    if (!area && after.current) (after.current(), (after.current = null))
+  }, [area])
+  const leaving = useRef(null)
+  const closeArea = (to) => {
+    if (to) leaving.current = to
     if (history.state?.explore) return history.back()
+    if (to) {
+      const go = () => document.querySelector(to)?.scrollIntoView({ behavior: 'instant' })
+      return ((after.current = () => (go(), requestAnimationFrame(() => requestAnimationFrame(go)))), history.replaceState(null, '', to), setArea(null))
+    }
     if (keyed(location.hash)) history.replaceState(null, '', location.pathname + location.search) // shared link: stay on the site
     setArea(null)
   }
@@ -664,7 +694,7 @@ export default function Sections() {
       <Interlude {...INTERLUDES.story} />
 
       <section id="horizon" className={SECTION}>
-        <Head center title="Horizon to horizon" line="Distinct disciplines, united by a shared ambition to create, innovate and deliver." />
+        <Head center title="Horizon to horizon" line="Many capabilities. One conviction. Greatness is not simply created. It is curated." />
         {/* Two by two on phones and tablets; side by side on desktop, where one tile is opened out. */}
         <div className="mt-16 grid grid-cols-2 gap-3 lg:flex lg:h-[clamp(360px,37vw,560px)]">
           {AREAS.map((a, i) => (
@@ -672,8 +702,7 @@ export default function Sections() {
               key={a.key}
               href={`#explore-${a.key}`}
               data-lit={lit === i}
-              onPointerEnter={() => !steering.current && setLit(i)}
-              onPointerMove={(e) => (e.movementX || e.movementY) && ((steering.current = false), setLit(i))}
+              onPointerEnter={() => setLit(i)}
               onFocus={() => setLit(i)}
               className="story-rise group relative block aspect-[2/3] overflow-hidden rounded-2xl sm:aspect-auto sm:h-[clamp(250px,43vw,400px)] lg:h-auto lg:min-w-0 lg:flex-1 lg:transition-[flex-grow] lg:duration-[550ms] lg:data-[lit=true]:flex-[7] motion-reduce:transition-none"
             >
@@ -697,10 +726,11 @@ export default function Sections() {
       <section id="films" className={`${WRAP} pb-16 pt-24 md:pb-24`}>
         <Head center title="Previous work" line="Films our team has helped make." />
         <Reel />
-        {/* Smaller than Our work, and about as wide as the reel above: 3 across on phones, 4 on tablets, 5 on desktop. */}
-        <div className="mx-auto mt-12 flex max-w-5xl flex-wrap justify-center gap-x-2.5 gap-y-6 sm:max-w-[43rem] sm:gap-x-5 sm:gap-y-8 md:mt-16 lg:max-w-[60rem] [&>article]:w-[calc((100%-1.25rem)/3)] sm:[&>article]:w-[calc((100%-2.5rem)/3)] md:[&>article]:w-[calc((100%-3.75rem)/4)] lg:[&>article]:w-[calc((100%-5rem)/5)]">
+        {/* Smaller than Our work, and about as wide as the reel above: 2 across on the narrowest phones (so the title and
+            subtext stay readable), 3 from 360px, 4 on tablets, 5 on desktop. Titles and subtexts centred under each poster. */}
+        <div className="mx-auto mt-12 flex max-w-5xl flex-wrap justify-center gap-x-4 gap-y-8 [@media(min-width:360px)_and_(max-width:639px)]:gap-x-3 sm:max-w-[43rem] sm:gap-x-5 md:mt-16 lg:max-w-[60rem] [&>article]:w-[calc((100%-1rem)/2)] [@media(min-width:360px)_and_(max-width:639px)]:[&>article]:w-[calc((100%-1.5rem)/3)] sm:[&>article]:w-[calc((100%-2.5rem)/3)] md:[&>article]:w-[calc((100%-3.75rem)/4)] lg:[&>article]:w-[calc((100%-5rem)/5)]">
           {FILMS.map((f) => (
-            <Poster key={f.title} {...f} small sizes="(min-width: 1024px) 160px, (min-width: 640px) 160px, 30vw" onPlay={setVideo} />
+            <Poster key={f.title} {...f} small sizes="(min-width: 1024px) 160px, (min-width: 640px) 160px, (min-width: 360px) 30vw, 45vw" onPlay={setVideo} />
           ))}
         </div>
       </section>

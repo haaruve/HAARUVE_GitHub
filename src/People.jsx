@@ -29,8 +29,8 @@ function Portrait({ person, sizes, colour }) {
   )
 }
 
-// Three across on every screen, phones included, with name, craft and paragraph level across all three. Phone columns
-// are too narrow for a paragraph, so it joins from 640px.
+// Three across on every screen, phones included, with name, craft and paragraph level across all three. On phones the
+// paragraph opens under "About"; from 640px it is shown.
 function Founders() {
   return (
     <ul className="mx-auto mt-12 grid max-w-6xl grid-cols-3 gap-x-2 sm:mt-14 sm:gap-x-6 lg:gap-x-12">
@@ -46,7 +46,14 @@ function Founders() {
               </span>
             ))}
           </p>
-          <p className="mt-4 hidden text-pretty text-[15px] leading-relaxed text-white/80 sm:block">{p.bio}</p>
+          <div className="mt-2 sm:mt-4">
+            {/* Phone columns are too narrow to show the paragraph open, so it is one tap away. */}
+            <details className="sm:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center text-xs text-white/70 underline underline-offset-4 [&::-webkit-details-marker]:hidden">About</summary>
+              <p className="text-pretty text-xs leading-snug text-white/80">{p.bio}</p>
+            </details>
+            <p className="hidden text-pretty text-[15px] leading-relaxed text-white/80 sm:block">{p.bio}</p>
+          </div>
         </li>
       ))}
     </ul>

@@ -3,12 +3,13 @@ import { Menu, X } from 'lucide-react'
 import Home from './Home.jsx'
 import useViewportVideo from './useOffscreenPause.js'
 import { REDUCED, SKIP } from './ui.js'
+import { CONTACT } from './content.js'
 
 // The owner's 8-second brand reveal: 1080p, no sound, about 4 MB. It ends on the HAARUVE wordmark and loops.
 const VIDEO_URL = 'assets/hero.mp4'
 
-// The HAARUVE wordmark is the way home, so there is no Home link. Our work lands on the reel (#reel, in Previous work).
-const NAV_LINKS = [['Our work', '#reel'], ['Team', '#team'], ['Services', '#horizon'], ['Contact', '#contact']]
+// The HAARUVE wordmark is the way home, so there is no Home link. Each link lands on the start of its section.
+export const NAV_LINKS = [['Services', '#horizon'], ['Our work', '#reel'], ['Team', '#team'], ['Contact', '#contact']]
 
 export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -25,6 +26,26 @@ export default function App() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  // The open menu: Escape closes it and returns focus to its button, the page under it stays still, and it never
+  // stays open when the screen turns wide enough for the desktop links.
+  const menuButton = useRef(null)
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const wide = matchMedia('(min-width: 768px)')
+    const close = () => setMobileMenuOpen(false)
+    const onKey = (e) => e.key === 'Escape' && (close(), menuButton.current?.focus())
+    document.documentElement.style.overflow = 'hidden'
+    document.documentElement.dataset.menu = ''
+    addEventListener('keydown', onKey)
+    wide.addEventListener('change', close)
+    return () => {
+      document.documentElement.style.overflow = ''
+      delete document.documentElement.dataset.menu
+      removeEventListener('keydown', onKey)
+      wide.removeEventListener('change', close)
+    }
+  }, [mobileMenuOpen])
 
   const solid = scrolled && !mobileMenuOpen
 
@@ -64,7 +85,7 @@ export default function App() {
         <a href="#about" className={`${SKIP} focus:left-6 focus:top-4 focus:z-10`}>
           Skip to content
         </a>
-        <h1 translate="no" className="text-lg font-semibold tracking-tight text-white sm:text-xl">
+        <h1 translate="no" onClick={() => setMobileMenuOpen(false)} className="text-lg font-semibold tracking-tight text-white sm:text-xl">
           <Home mark={scrolled && !mobileMenuOpen} />
         </h1>
         <div className="-mr-4 hidden items-center gap-1 md:flex lg:gap-2">
@@ -76,6 +97,7 @@ export default function App() {
         </div>
 
         <button
+          ref={menuButton}
           type="button"
           aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileMenuOpen}
@@ -94,13 +116,28 @@ export default function App() {
           mobileMenuOpen ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-full opacity-0'
         }`}
       >
-        <div className={`flex h-full flex-col justify-center px-6 transition-[transform,opacity] delay-100 duration-500 ${mobileMenuOpen ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
-          <div className="flex flex-col gap-2">
-            {NAV_LINKS.map(([link, href]) => (
-              <a key={link} href={href} onClick={() => setMobileMenuOpen(false)} className="py-1 text-title text-white/90 transition-colors hover:text-white">
-                {link}
-              </a>
+        {/* Like end titles: each word rises out of its own line, one after another, the contact line last. */}
+        <div className="flex h-full flex-col justify-center px-6">
+          <div className="flex flex-col gap-1">
+            {NAV_LINKS.map(([link, href], i) => (
+              <span key={link} className="overflow-hidden py-1">
+                <a
+                  href={href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  style={{ transitionDelay: mobileMenuOpen ? `${120 + i * 70}ms` : '0ms' }}
+                  className={`block text-title text-white/90 transition-[transform,color] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-white motion-reduce:transition-none ${mobileMenuOpen ? 'translate-y-0' : 'translate-y-full'}`}
+                >
+                  {link}
+                </a>
+              </span>
             ))}
+          </div>
+          <div
+            style={{ transitionDelay: mobileMenuOpen ? '480ms' : '0ms' }}
+            className={`mt-10 flex flex-col gap-1 border-t border-white/15 pt-6 text-sm text-white/60 transition-opacity duration-700 motion-reduce:transition-none ${mobileMenuOpen ? 'opacity-100' : 'opacity-0'}`}
+          >
+            <a href={`mailto:${CONTACT.email}`} className="py-2 hover:text-white">{CONTACT.email}</a>
+            <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className="py-2 hover:text-white">{CONTACT.phone}</a>
           </div>
         </div>
       </div>

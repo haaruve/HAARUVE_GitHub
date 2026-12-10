@@ -8,7 +8,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* A link or button the keyboard scrolls to stops clear of the fixed 72px nav. #reel lands just under it too. */
+/* A link or button the keyboard scrolls to stops clear of the fixed 72px nav. */
 a,
 button {
   scroll-margin-top: 6rem;
@@ -23,6 +23,12 @@ button {
 
 dialog {
   overscroll-behavior: contain;
+}
+
+/* The WhatsApp button steps aside while the menu, a service page or the player is open: one layer at a time. */
+html[data-menu] .whatsapp,
+html:has(dialog[open]) .whatsapp {
+  visibility: hidden;
 }
 
 /* iPhones in Low Power Mode draw a play symbol over a waiting video; the poster alone is wanted. */
@@ -205,16 +211,3 @@ body {
   }
 }
 
-/* The cyclist page. The picture covers the screen and is placed so the top of the helmet (42% down the photo) stays
-   below the headline and button, however wide or short the window is. */
-.rider img {
-  --h: max(100cqh, 65.43cqw);
-  height: var(--h);
-  bottom: auto;
-  top: max(100cqh - var(--h), min(0px, 46cqh - 0.42 * var(--h)));
-}
-@media (max-aspect-ratio: 3/4) {
-  .rider img {
-    --h: max(100cqh, 133.33cqw);
-  }
-}

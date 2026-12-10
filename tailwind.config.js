@@ -4,12 +4,13 @@ export default {
   theme: {
     extend: {
       // Short laptop screens (e.g. 1280x800), where the About page needs tighter spacing to stay one screen.
-      screens: { short: { raw: '(min-width: 768px) and (max-height: 820px)' } },
+      screens: { short: { raw: '(min-width: 768px) and (max-height: 820px)' }, wide: { raw: '(min-width: 1024px) and (orientation: landscape)' } },
+      // `wide`: large landscape screens, where a wide photo can fill the screen (a portrait iPad Pro keeps the stacked layout).
       fontFamily: {
         // Free stand-in for Pinarello's TT Norms Pro (paid, TypeType).
         albert: ['"Albert Sans"', 'sans-serif'],
       },
-      // The type scale. Every heading on the site is `title`; names of cards and people are `heading`;
+      // The type scale from DESIGN_PROMPT.md. Every heading on the site is `title`; names of cards and people are `heading`;
       // `lead` is the hero line and the story. Body text is 16-17px, captions 13px.
       fontSize: {
         title: ['clamp(2.25rem, 5vw, 4.5rem)', { lineHeight: '1.02', letterSpacing: '-0.035em', fontWeight: '600' }],
