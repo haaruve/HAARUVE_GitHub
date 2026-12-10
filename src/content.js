@@ -36,7 +36,7 @@ export const STATS = [
 // Each file is trimmed at the sides, so the gap between any two marks is the same.
 export const BRANDS = [
   // Big marks and small ones alternate; Dolby ends the list so it sits just left of Netflix as the strip loops.
-  ['Netflix', 'netflix', 384], ['Prime Video', 'prime-video', 356], ['GoBrahma Productions', 'gobrahma', 305], ['Discovery Channel', 'discovery', 417], ['BMW', 'bmw', 150], ['Canon', 'canon', 437], ['Jungle Lodges and Resorts', 'jungle-lodges', 255], ['Emids', 'emids', 395], ['Sikshana Foundation', 'sikshana', 432],
+  ['Netflix', 'netflix', 384], ['Prime Video', 'prime-video', 356], ['GoBrahma Productions', 'gobrahma', 305], ['Discovery Channel', 'discovery', 417], ['ArcFront', 'arcfront', 640], ['Canon', 'canon', 437], ['Jungle Lodges and Resorts', 'jungle-lodges', 255], ['Emids', 'emids', 395], ['Sikshana Foundation', 'sikshana', 432],
   ['Scaler', 'scaler', 362], ['IMAX', 'imax', 440], ['Wild Karnataka', 'wild-karnataka', 257], ['Radio Mirchi', 'mirchi', 291], ['Government of Karnataka', 'govt-karnataka', 182], ['Australian High Commission', 'ahc', 410], ['PVR INOX', 'pvr-inox', 440], ['Museum of Solutions', 'museum-of-solutions', 243], ['Comic Con India', 'comiccon', 276],
   ['Flipkart', 'flipkart', 284], ['Mudskipper', 'mudskipper', 180], ['SBI Foundation', 'sbi-foundation', 640], ['NCSCM', 'ncscm', 281], ['ABBS Studios', 'abbs-studios', 379], ['JSW Group', 'jsw', 290], ['Hello Tempayy', 'tempayy', 278], ['Airaa Academy', 'airaa', 270], ['PRK', 'prk', 199],
   ['Indiverse', 'indiverse', 409], ['MY20', 'my20', 315], ['Curley Street Media', 'curley', 106], ['Darkbird Films', 'darkbird', 145], ['Karnataka Forest Department', 'forest-dept', 350], ['Dolby', 'dolby', 398],
@@ -45,16 +45,17 @@ export const BRANDS = [
 // The four kinds of work, with the owner's pictures and copy (Haaruve_Website_Assets.zip, December 2026; the prism and
 // the film light chosen by the owner on 5 December). Each tile
 // opens its picture full screen (Carousel.jsx), at #explore-<key>. The pictures are generated concepts, labelled as
-// such when full screen. widths = the sizes supplied, largest last; nothing is upscaled.
+// such when full screen. widths = the sizes supplied, largest last; nothing is upscaled. r = the picture's width / height:
+// on desktop a tile never grows wider than its picture's shape, so hovering never crops a head or a prism's top.
 export const AREAS = [
-  { key: 'films', title: 'Films', line: 'Docu · Fiction · Originals', file: 'card-films', widths: [480, 960, 1672], pos: 'object-[70%_50%]', alt: 'Close-up of an elephant in warm light and suspended dust',
-    about: 'Documentaries, fiction and original stories. The extraordinary, the everyday, the untamed and the imagined. From first spark to final frame, we take them from thought to screen.', work: '#films' },
-  { key: 'branding', title: 'Brand & Strategy', line: 'Campaigns · Brand Stories · Socials', file: 'card-brands', widths: [480, 721], pos: 'object-[58%_45%]', alt: 'Road cyclist silhouetted against the setting sun',
-    about: 'Every great brand has a world of its own. We help build it. From strategy and identity to campaigns and brand stories, we give brands a voice that is unmistakably theirs, whether it needs a full campaign or a single social post.', work: '#work' },
-  { key: 'ai', title: 'AI & Systems', line: 'Agentic · Generative · Automation', file: 'card-prism', widths: [480, 768], pos: 'object-[65%_50%]', alt: 'A glass prism on a dark surface, splitting light into colour',
-    about: 'Agentic systems, generative production and automation, designed around how a team actually works. We use them where they make the work better, so ideas move further and faster without losing the human hand.', work: '#work' },
-  { key: 'production', title: 'Production', line: 'Crew · Field · Post', file: 'card-light', widths: [480, 960, 1672], pos: 'object-[74%_50%]', alt: 'A film light with open barn doors throwing a warm beam through drifting dust',
-    about: 'We take care of everything it takes to bring a project to life. Crew, field and studio shoots, equipment, timelines and post-production, from the first plan to final delivery, on shoots intimate or immense.', work: '#films' },
+  { key: 'films', title: 'Films', line: 'Docu · Fiction · Originals', file: 'card-films', widths: [480, 960, 1672], r: 1672 / 941, pos: 'object-[70%_50%]', alt: 'Close-up of an elephant in warm light and suspended dust',
+    about: 'We are drawn to stories in all their forms. The extraordinary, the everyday, the untamed and the imagined.\n\nWe develop and produce films across documentaries, fiction, wildlife, nature, culture, commercials and campaigns. From the initial idea and research to conceptualisation, scripting, writing, visual development and direction, we take stories from thought to screen.', work: '#films' },
+  { key: 'branding', title: 'Brands and content', line: 'Campaigns · Brand Stories · Socials', file: 'card-brands', widths: [480, 721], r: 721 / 460, pos: 'object-[58%_45%]', alt: 'Road cyclist silhouetted against the setting sun',
+    about: 'Every great brand has a world of its own. We help build it.\n\nWe work across brand strategy, identity, design and communication, helping businesses build new brands or evolve existing ones. From naming, positioning and visual identity to brand guidelines, creative direction and communication design, we build the foundations of a brand.\n\nOur work also extends to pitch decks, presentations, campaigns, digital content and social media strategy. We develop content plans, creative concepts and communication systems that help brands establish a distinct voice and connect with their audiences.', work: '#work' },
+  { key: 'ai', title: 'AI and creative tech', line: 'Agentic · Generative · Automation', file: 'card-prism', widths: [480, 768], r: 768 / 512, pos: 'object-[65%_50%]', alt: 'A glass prism on a dark surface, splitting light into colour',
+    about: 'We work with the latest in AI and creative technology to expand how ideas are developed and executed.\n\nFrom generative image and video tools to advanced creative applications, we identify and integrate the right technologies into each project. We build AI-assisted workflows, design custom systems, automate repetitive processes and connect tools across different stages of production.\n\nOur work includes AI-led visual development, creative research, content generation, workflow design and technical experimentation. Whether it’s improving an existing process or developing an entirely new way to execute an idea, we bring together creative thinking and technical capability to make it work.', work: '#work' },
+  { key: 'production', title: 'Production', line: 'Crew · Field · Post', file: 'card-light', widths: [480, 960, 1672], r: 1672 / 941, pos: 'object-[74%_50%]', alt: 'A film light with open barn doors throwing a warm beam through drifting dust',
+    about: 'We take care of everything it takes to bring a project to life.\n\nOur production team handles end-to-end execution across films, commercials, campaigns, branded content and photography. This includes budgeting, scheduling, pre-production, location scouting, casting, crew hiring, equipment, logistics, shoot management and post-production coordination.\n\nWe manage people, resources and timelines, working closely with creative teams, directors, clients and vendors to keep every part of a production moving. From smaller independent shoots to large-scale productions, we take responsibility for the process from planning to final delivery.', work: '#films' },
 ].map((a) => ({ ...a, img: `${a.file}-${a.widths.at(-1)}`, srcSet: sizesOf(a.file, a.widths) }))
 
 // Full-screen pauses between sections: one photo edge to edge, text placed in its empty space so it never covers the subject.
@@ -68,7 +69,7 @@ export const INTERLUDES = {
     img: 'shepherd-2560', srcSet: sizesOf('shepherd', [1600, 2560, 3840]), sizes: '(max-aspect-ratio: 16/9) 178vh, 100vw',
     tall: sizesOf('shepherd-portrait', [1080, 1215]), alt: 'A shepherd walking across open ground with his goat and his dog under a cloudy sky',
     pos: 'object-[50%_38%]', ground: true,
-    title: 'Epic World. Epic Stories.', cta: 'Explore', href: '#frame',
+    title: 'Epic worlds, epic stories', cta: 'Explore', href: '#films',
   },
   // 1920px is the camera file's full size. The picture is moved in from the edge and its cut side melts into the black.
   production: {
@@ -91,38 +92,37 @@ export const INTERLUDES = {
 // Behance projects. `by` is what the team did on it, with no names.
 // yt = YouTube id, vimeo = Vimeo id with its hash; both play in a dialog. href = opens elsewhere (no embeddable source).
 // No yt, vimeo or href = the poster alone. Order set by the owner (Phase 00). tags = categories, kept for when filters return.
-// Posters are 2:3. Gandhada Gudi and Wild Karnataka use their release posters; Jwala, Kali and Homecoming the originals
-// published on indiverse.live (Jwala's is 4:5, so it sits whole on black: fit 'contain'). The rest are made from each
-// film's own artwork.
+export const FILMS_SHOWN = 15
 export const FILMS = [
+  // Order set by the owner on 10 December 2026 (rows of five on desktop; revised that evening). The first
+  // FILMS_SHOWN stand open; the rest wait behind "See more".
+  // Posters are 2:3. Gandhada Gudi and Wild Karnataka use their release posters; Jwala, Kali and Homecoming the
+  // originals published on indiverse.live (Jwala's is 4:5, so it sits whole on black: fit 'contain'). The rest are made from each film's own artwork; Sharavati,
+  // BMW X5 and Emids are the owner's new posters of 10 December. Shikshana opens on Vimeo (no embed details there).
   { title: 'Gandhada Gudi', kind: 'Theatrical and OTT', tags: ['Theatrical', 'Trailers'], img: 'poster-gandhada-gudi', yt: 'UdPisHeGMQM', by: 'Trailer and film edit from assembly to picture lock, field production and camera.' },
-  { title: 'Wild Karnataka', kind: 'Blue Chip Docu and IMAX', tags: ['Theatrical'], img: 'poster-wild-karnataka', yt: 'Ro9oZ8rQHxs', by: 'Field production, camera and editing.' },
   { title: 'Rooting for Roona', kind: 'Netflix documentary', tags: ['Social impact'], img: 'p-roona', yt: 'IA8GXpQDtSA', by: 'Motion graphics, through to Netflix-compliant delivery.' },
+  { title: 'Wild Karnataka', kind: 'Blue chip documentary', tags: ['Theatrical'], img: 'poster-wild-karnataka', yt: 'Ro9oZ8rQHxs', by: 'Field production, camera and editing.' },
   { title: 'Jwala', kind: 'Factual Short', tags: ['Social impact', 'Trailers'], img: 'p-jwala-poster', yt: 'x48abQNL110', by: 'An Indiverse Factual. A film by Amoghavarsha; executive producer Anish Andheria. In association with the Wildlife Conservation Trust, with support from SBI Foundation.' },
-  { title: 'Indiverse Slate', kind: 'Investor Pitch', tags: ['Trailers'], img: 'p-indiverse', yt: 'iGtVTNZKn78', by: 'Creative and editorial lead: trailers, pitch assets and launches across six IPs.' },
-  { title: 'Kali', kind: 'Impact Short', tags: ['Social impact'], img: 'p-kali', yt: 'RuVnAwkuTVw' },
-  { title: 'Hello Tempayy', kind: 'Product Launch Ad', tags: ['Brand films', 'Trailers'], img: 'p-tempayy', yt: 'n1-MuTHsIrM' },
-  { title: 'Nothing On My Mind', kind: 'Australian Govt Film', tags: ['Social impact'], img: 'p-nothing-on-my-mind', yt: 'd1E7w6CpUAA' },
-  { title: 'Homecoming Trailer', kind: 'Immersive Experience', tags: ['Brand films'], img: 'p-homecoming-poster', yt: 'rQHJdOR5eCY', by: 'Creative lead and edit on the museum’s flagship film.' },
-  { title: 'Madagascar Film', kind: 'Canon Brand Film', tags: ['Brand films'], img: 'p-madagascar', yt: 'z-A1N44HVJM', by: 'Edit and colour grade, end to end.' },
-  // The owner's nine approved posters (HAARUVE_Abstract_Final_9_Posters.zip): 600x900 as supplied, plus a 360px copy
-  // for small screens. full = the supplied width.
-  { title: 'Emids Anthem', kind: 'Corporate Short', img: 'f-emids', full: 600, yt: 'R6XR3h5ccmo' },
-  { title: 'JLR Sharavati', kind: 'Tourism Commercial', img: 'f-sharavathi', full: 600, yt: 'VX0RC288Fhs' },
-  { title: 'A Coast for Us', kind: 'Impact Music Video', img: 'f-a-coast-for-us', full: 600, yt: 'ofuajZK8zCM' },
-  { title: 'Fringeford Film', kind: 'Eco Tourism Ad', img: 'f-fringeford', full: 600, yt: 'l9i8UJAZckE' },
-  { title: 'Airaa School Film', kind: 'Educational orientation film', img: 'f-airaa', full: 600, yt: 'Fp-rWbk8BDc' },
-  // Vimeo gives no embed details for this one, so it opens on Vimeo instead of playing in the page.
-  { title: 'Shikshana Film', kind: 'Social Impact Film', img: 'f-shikshana-foundation', full: 600, href: 'https://vimeo.com/1252631910?share=copy' },
-  { title: 'BMW X5 Concept', kind: 'Concept Film', img: 'f-bmw-x5', full: 600, yt: '1EuNPZW7iNU' },
-  // Thumbnail laid out vertically from the owner's landscape artwork.
   { title: 'Flipkart Campaign', kind: 'Event Launch', img: 'f-flipkart', full: 600, yt: 'FeL-PvwBcuc' },
+  { title: 'Indiverse Slate', kind: 'Studio Project Slate', tags: ['Trailers'], img: 'p-indiverse', yt: 'iGtVTNZKn78', by: 'Creative and editorial lead: trailers, pitch assets and launches across six IPs.' },
+  { title: 'Madagascar Film', kind: 'Canon Brand Film', tags: ['Brand films'], img: 'p-madagascar', yt: 'z-A1N44HVJM', by: 'Edit and colour grade, end to end.' },
+  { title: 'BMW X5 Concept', kind: 'Concept Film', img: 'f-bmw-x5', full: 600, yt: '1EuNPZW7iNU' },
+  { title: 'Hello Tempayy', kind: 'Product Launch Ad', tags: ['Brand films', 'Trailers'], img: 'p-tempayy', yt: 'n1-MuTHsIrM' },
+  { title: 'Emids Anthem', kind: 'Corporate Short', img: 'f-emids', full: 600, yt: 'R6XR3h5ccmo' },
+  { title: 'Airaa School Film', kind: 'Educational orientation film', img: 'f-airaa', full: 600, yt: 'Fp-rWbk8BDc' },
+  { title: 'JLR Sharavati', kind: 'Tourism Commercial', img: 'f-sharavathi', full: 600, yt: 'VX0RC288Fhs' },
+  { title: 'Homecoming Trailer', kind: 'Immersive Experience', tags: ['Brand films'], img: 'p-homecoming-poster', yt: 'rQHJdOR5eCY', by: 'Creative lead and edit on the museum’s flagship film.' },
+  { title: 'Shikshana Film', kind: 'Social Impact Film', img: 'f-shikshana-foundation', full: 600, href: 'https://vimeo.com/1252631910?share=copy' },
+  { title: 'Fringeford Film', kind: 'Eco Tourism Ad', img: 'f-fringeford', full: 600, yt: 'l9i8UJAZckE' },
+  { title: 'Nothing On My Mind', kind: 'Australian Govt Film', tags: ['Social impact'], img: 'p-nothing-on-my-mind', yt: 'd1E7w6CpUAA' },
+  { title: 'Kali', kind: 'Impact Short', tags: ['Social impact'], img: 'p-kali', yt: 'RuVnAwkuTVw' },
+  { title: 'A Coast for Us', kind: 'Film for Central Govt.', img: 'f-a-coast-for-us', full: 600, yt: 'ofuajZK8zCM' },
 ]
 
 export const WORK = [
-  { title: 'Arc Front', kind: 'Advertisement', img: 'w-arcform', yt: 'VfLdGymHKec', brief: 'In a world where AI is often seen as a threat, what if it could help us solve some of the world’s most complex challenges? From medical innovation and robotics to architecture and engineering, Arc Front brings together specialised data and advanced technologies to tackle problems across industries.' },
+  { title: 'ArcFront', kind: 'Advertisement', img: 'w-arcform', yt: 'JjMf3awR6G0', brief: 'In a world where AI is often seen as a threat, what if it could help us solve some of the world’s most complex challenges? From medical innovation and robotics to architecture and engineering, ArcFront brings together specialised data and advanced technologies to tackle problems across industries.' },
   { title: 'Srishti', kind: 'Music video', img: 'w-srishti', yt: 'Ag0Z_eT7cVM', brief: 'Five elements shape the world as we know it: Akasha, Vayu, Agni, Apah and Prithvi. This music video explores their connection through the language of human movement, bringing the elements together in an expression of art.' },
-  { title: 'Bhakti Taranga', kind: 'Devotional Film', img: 'p-bhakti', yt: 'yqnuwCziY3U', by: 'Edit of an evening of Rama Bhajane and Yakshagana.' },
+  { title: 'Bhakti Taranga', kind: 'Devotional Film', img: 'p-bhakti', yt: 'yqnuwCziY3U', brief: 'A glimpse into the world that shaped Rishab Shetty, the cultural roots, traditions and lived experiences that eventually inspired Kantara.', by: 'Edit of an evening of Rama Bhajane and Yakshagana.' },
   { title: 'MY20', kind: 'Agentic workflow', img: 'w-my20', yt: 'SnRPzGJTF3c', brief: 'What does the future of human health look like? A Bengaluru-based entrepreneur sets out to answer that question, rethinking nutrition through the lens of personalised gut health.' },
 ]
 
@@ -133,31 +133,30 @@ export const MORE = [
   { title: 'Rishab Shetty', kind: 'Social Media', img: 'p-rishab-birthday', full: 600, yt: 'B1fumuzxpaQ', brief: 'A tribute film celebrating the actor and filmmaker Rishab Shetty on his birthday in 2026.' },
 ]
 
-// The founders: name, craft, one paragraph. Words from the owner’s brief (6 December);
-// Ankith's detail is the line from the earlier site. The photographs
+// The founders: name, craft, one paragraph. Paragraphs from the owner, 10 December 2026. The photographs
 // are the originals, shown in black and white; pos keeps each face in the 4:5 frame.
 export const TEAM = [
-  { name: 'Akshay Pai', img: 'team-akshay', width: 976,
-    bio: 'Filmmaker, systems thinker and endlessly curious technophile. A fascination for how things work. A soft spot for cows.', craft: ['Editorial Lead', 'Post-Production Supervisor'] },
   { name: 'Ankith JK', img: 'team-ankith', width: 852, pos: 'object-[62%_50%]',
-    bio: 'Turns ambitious ideas into reality, with resourcefulness, technical expertise and an instinct for adventure. Doesn’t remember anything, but never fails to do everything.', craft: ['Production', 'Filmmaking', 'Specialist Cinematography'] },
-  { name: 'Aadya', img: 'team-aadya', width: 900, pos: 'object-[60%_30%]',
-    bio: 'A writer and visual thinker who finds connections in unexpected places. Collects shells, loves books and believes in fairytales.', craft: ['Writing', 'Creative Strategy', 'Design'] },
+    bio: 'A director, field producer, cinematographer and editor, he takes films from first idea to final cut. His practice is driven by visual storytelling, narrative craft, music and sound.', craft: ['Production', 'Direction', 'Specialist Cinematography'] },
+  { name: 'Akshay Pai', img: 'team-akshay', width: 976,
+    bio: 'As Studio Head, he leads post-production and technology across our films. His practice spans editing, post-production supervision, systems architecture and AI integration.', craft: ['Editorial Lead', 'Post-Production Supervisor'] },
+  { name: 'Aadya C Gaonkar', img: 'team-aadya', width: 900, pos: 'object-[60%_30%]',
+    bio: 'Leads pre-production, transforming ideas into stories, films, brands and visual worlds. Her practice spans writing, scripting, art direction, design and visual storytelling.', craft: ['Writing', 'Creative Strategy', 'Design'] },
 ]
 
 // People we admire and make things with, project by project: not staff. Credits checked against the HAARUVE About
 // deck and public sources on 6 December. credits = [label, value]. Add `img` and `width` when a photo arrives.
 export const ASSOCIATES = [
-  { name: 'Pratheek Shetty', role: 'Director', img: 'assoc-pratheek', width: 684,
-    line: 'Rhythm, emotion and the human heart of a story.',
+  { name: 'Pratheek Shetty', role: 'Filmmaker', img: 'assoc-pratheek', width: 684,
+    line: 'A filmmaker whose creative world reaches beyond the camera, into music and dance.',
     work: 'Kantara · 777 Charlie · Gandhada Gudi', award: 'State Film Award, Best Editor' },
-  { name: 'Sudeep Elamon', role: 'Cinematographer', img: 'assoc-sudeep', width: 679,
-    line: 'Intimacy within spectacle.',
-    work: 'Ayyappanum Koshiyum · Jana Gana Mana · Madharaasi', award: 'SIIMA Award, Best Cinematographer' },
+  { name: 'Sudeep Elamon', role: 'Filmmaker', img: 'assoc-sudeep', width: 679,
+    line: 'A filmmaker who finds freedom in paragliding and belonging in the natural world.',
+    work: 'Ayyappanum Koshiyum · Virtual Bharat', award: 'SIIMA Award, Best Cinematographer' },
   { name: 'Nithya Narayanan', role: 'Media and content strategist', img: 'assoc-nithya', width: 600,
-    line: 'Two decades shaping stories across media.',
+    line: 'Two decades shaping factual stories. Beyond film, she finds expression in classical dance.',
     work: 'Discovery · BBC · Sony BBC Earth · Asianet' },
   { name: 'Ajaneesh Loknath', role: 'Music composer', img: 'assoc-ajaneesh', width: 408,
-    line: 'Music that gives a story its pulse.',
-    work: 'Ulidavaru Kandanthe · Kirik Party · Kantara', award: 'State Film Award, Best Music Director' },
+    line: 'Deeply grounded in faith, guided by peace, and passionate about motoring.',
+    work: 'Ulidavaru Kandanthe · Kantara', award: 'State Film Award, Best Music Director' },
 ]

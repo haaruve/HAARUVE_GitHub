@@ -4,7 +4,7 @@ import { siWhatsapp } from 'simple-icons'
 import Carousel from './Carousel.jsx'
 import People from './People.jsx'
 import useViewportVideo from './useOffscreenPause.js'
-import { AREAS, BRANDS, CONTACT, FILMS, INTERLUDES, MORE, STATS, STORY, WORK, sizesOf, src } from './content.js'
+import { AREAS, BRANDS, CONTACT, FILMS, FILMS_SHOWN, INTERLUDES, MORE, STATS, STORY, WORK, sizesOf, src } from './content.js'
 import { BODY, BUTTON, REDUCED, SECTION, SKIP, WRAP } from './ui.js'
 
 // Inside a frame (a shared preview) players can't be embedded, so videos open on YouTube or Vimeo instead.
@@ -17,9 +17,9 @@ if (PEEK) addEventListener('scroll', () => (lastScroll = performance.now()), { p
 
 // The numbers band and the logo strip under it are the same height.
 const BAND = 'flex h-[4.75rem] items-center md:h-[7.75rem] short:h-[6.25rem]'
-// The logo ribbon is a quarter shorter than the numbers band; not on phones, where the WhatsApp button would then sit
-// on the numbers.
-const RIBBON = 'flex h-[4.75rem] items-center md:h-[5.8125rem] short:h-[4.6875rem]'
+// The logo ribbon is a quarter shorter than the numbers band on tablets and desktops. On phones it is taller, so the
+// logos have room to breathe; the space comes out of the empty area around the story, not from extra page height.
+const RIBBON = 'flex h-[6.5rem] items-center md:h-[5.8125rem] short:h-[4.6875rem]'
 
 // Every section opens the same way: the title with one short line under it, centred or to the left.
 export const Head = ({ title, line, center, as: H = 'h2' }) => (
@@ -82,43 +82,41 @@ function Interlude({ img, srcSet, sizes, tall, alt, pos = '', box, shade = [], t
   )
   // Portrait screens: the photo in its own frame and the words directly under it, one block. Landscape: full screen,
   // the words to the right over the photo's soft background, shaded from the right so they read over the pale turban.
+  // Full-screen desktops (1700px+): the words' optical centre at about 67% of the width, near the face, not at the edge.
   if (stack)
     return (
-      <section className="relative overflow-hidden bg-black landscape:h-[100svh] landscape:min-h-[560px]">
+      <section className="snap relative overflow-hidden bg-black landscape:h-[100svh] landscape:min-h-[560px]">
         <div className="relative portrait:aspect-[4/5] sm:portrait:aspect-[4/3] landscape:absolute landscape:inset-0">
           <picture>
             <source media="(orientation: portrait) and (max-width: 639px)" srcSet={tall} sizes="100vw" />
             <img src={src(img)} srcSet={srcSet} sizes={sizes} alt={alt} loading="lazy" className="push absolute inset-0 h-full w-full object-cover object-left" />
           </picture>
-          <div aria-hidden="true" className="scrim pointer-events-none absolute inset-0 hidden [--a:.9] [--dir:to_right] [--s:36%] [--e:76%] landscape:block" />
+          <div aria-hidden="true" className="scrim pointer-events-none absolute inset-0 hidden [--a:.9] [--dir:to_right] [--s:36%] [--e:76%] landscape:block [@media(min-width:1700px)_and_(orientation:landscape)]:[--s:30%] [@media(min-width:1700px)_and_(orientation:landscape)]:[--e:64%]" />
           <Seams />
         </div>
-        <div className="relative px-6 pb-16 pt-6 sm:px-12 landscape:absolute landscape:inset-y-0 landscape:right-0 landscape:flex landscape:w-[min(46%,34rem)] landscape:flex-col landscape:justify-center landscape:px-0 landscape:pb-0 landscape:pr-8 lg:pr-[80px]">
+        <div className="relative px-6 pb-16 pt-6 sm:px-12 landscape:absolute landscape:inset-y-0 landscape:right-0 landscape:flex landscape:w-[min(46%,34rem)] landscape:flex-col landscape:justify-center landscape:px-0 landscape:pb-0 landscape:pr-8 lg:pr-[80px] [@media(min-width:1700px)_and_(orientation:landscape)]:left-[calc(67.5%-12.5rem)] [@media(min-width:1700px)_and_(orientation:landscape)]:right-auto [@media(min-width:1700px)_and_(orientation:landscape)]:pr-0">
           <div>{words}</div>
         </div>
       </section>
     )
-  // One title in two halves that frame the walk: "Epic World." in the sky above the shepherd's head, "Epic Stories." on
-  // the ground below his feet, Explore under it. One heading for screen readers.
-  if (ground) {
-    const [sky, earth] = title.split(/(?<=\.) /)
+  // Three zones: the title in the sky, the shepherd, his goat and his dog in the middle, Explore alone at the bottom.
+  // The picture is enlarged from its top edge (the source has no more sky), which lowers the figures and trims the soil.
+  // One line on every screen (26px at 320px wide); portrait tablets a little smaller, so it stays clear of his turban.
+  if (ground)
     return (
-      <section className="relative h-[100svh] min-h-[560px] overflow-hidden bg-black">
-        {picture}
-        <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 top-0 h-[40%] [--a:.55] [--dir:to_top]" />
-        <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 bottom-0 h-[40%] [--a:.7]" />
+      <section className="snap relative h-[100svh] min-h-[560px] overflow-hidden bg-black">
+        <div className="absolute inset-0 origin-top scale-[1.16] landscape:scale-[1.1]">{picture}</div>
+        <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 top-0 h-[30%] [--a:.55] [--dir:to_top]" />
+        <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 bottom-0 h-[30%] [--a:.7]" />
         <Seams />
-        <div className="relative flex h-full flex-col items-center px-4 pb-[max(4.5rem,11svh)] pt-[4.75rem] text-center md:pt-24">
-          <h2 className="story-rise flex flex-1 flex-col justify-between text-[clamp(2.25rem,min(11vw,5.5svh),6rem)] font-semibold leading-none tracking-[-0.035em]">
-            <span>{sky}</span> <span>{earth}</span>
-          </h2>
+        <div className="relative flex h-full flex-col items-center justify-between px-4 pb-[max(4.5rem,11svh)] pt-[5.25rem] text-center md:pt-[6rem]">
+          <h2 className="story-rise text-balance whitespace-nowrap text-[clamp(1.5rem,min(8.2vw,6.5svh),5.75rem)] font-semibold leading-[1.02] tracking-[-0.035em] sm:portrait:text-[min(6.5vw,5svh)]">{title}</h2>
           <Action cta={cta} href={href} />
         </div>
       </section>
     )
-  }
   return (
-    <section className="relative h-[100svh] min-h-[600px] overflow-hidden bg-black">
+    <section className="snap relative h-[100svh] min-h-[600px] overflow-hidden bg-black">
       {picture}
       {shades}
       <Seams />
@@ -135,20 +133,20 @@ function Interlude({ img, srcSet, sizes, tall, alt, pos = '', box, shade = [], t
 // under the words; wide screens get it edge to edge with the words on it.
 function Vision({ onPlay }) {
   return (
-    <section id="frame" aria-labelledby="vision" className="relative scroll-mt-12 overflow-hidden bg-black pt-12 wide:scroll-mt-0 wide:h-[100svh] wide:min-h-[600px] wide:pt-0">
+    <section id="frame" aria-labelledby="vision" className="snap-wide relative scroll-mt-12 overflow-hidden bg-black pt-8 sm:pt-12 wide:scroll-mt-0 wide:h-[100svh] wide:min-h-[600px] wide:pt-0">
       <div className="relative z-10 px-6 text-center wide:px-[100px] wide:pt-28 wide:text-left">
         <h2 id="vision" className="story-rise text-balance text-title">Beyond the frame</h2>
         {/* The TIME list named the museum, not HAARUVE; the line says so. */}
-        <p className={`mx-auto mt-4 max-w-[26rem] ${BODY} text-white/75 wide:mx-0`}>Our storytelling forms part of one of TIME’s World’s Greatest Places 2024 — the Museum of Solutions, Mumbai.</p>
+        <p className={`mx-auto mt-4 max-w-[26rem] ${BODY} text-white/75 wide:mx-0`}>From the team behind the Museum of Solutions,<br className="hidden sm:inline" /> one of TIME’s World’s Greatest Places</p>
         <button type="button" onClick={onPlay} className={`${BUTTON} mt-6`}>
           <Play size={16} className="fill-current" /> Watch the trailer
         </button>
       </div>
-      {/* Portrait screens: a square crop (4:3 on tablets) around the children and the turtle, its dark ceiling slid up
-          under the button so the words and the room read as one frame. */}
+      {/* Portrait screens: phones a 4:5 crop from the seated children to the turtle, tablets a square one; the dark
+          ceiling slides up under the button so the words and the room read as one frame, filling most of the screen. */}
       <figure className="relative mt-10 portrait:-mt-14 wide:absolute wide:inset-0 wide:mt-0">
-        <img src={src('muso-room')} alt="Children watching a sea turtle swim across the curved screen at the Museum of Solutions" width="1672" height="941" loading="lazy" className="aspect-video w-full object-cover object-[44%_50%] portrait:aspect-square sm:portrait:aspect-[4/3] wide:aspect-auto wide:h-full" />
-        <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 top-0 hidden h-[30%] [--dir:to_top] portrait:block wide:hidden" />
+        <img src={src('muso-room')} alt="Children watching a sea turtle swim across the curved screen at the Museum of Solutions" width="1672" height="941" loading="lazy" className="aspect-video w-full object-cover object-[44%_50%] portrait:aspect-[4/5] portrait:object-[45%_50%] sm:portrait:aspect-square sm:portrait:object-[44%_50%] wide:aspect-auto wide:h-full" />
+        <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 top-0 hidden h-[22%] [--dir:to_top] portrait:block wide:hidden" />
         <Seams />
         <div aria-hidden="true" className="scrim absolute inset-0 hidden [--a:.7] [--dir:to_top_left] [--s:48%] wide:block" />
       </figure>
@@ -275,7 +273,7 @@ function LogoRow({ brands }) {
 function Shelf({ onPlay }) {
   const [more, setMore] = useState(false)
   return (
-    <section id="work" className={`${SECTION} relative overflow-x-clip`}>
+    <section id="work" className={`${SECTION} relative overflow-x-clip [@media(orientation:portrait)_and_(max-width:1100px)]:pt-12`}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[38rem] bg-[radial-gradient(ellipse_55%_70%_at_50%_0%,rgba(255,236,210,.08),transparent_75%)]" />
       <Head center title="Our work" line="Imagined. Curated. Delivered." />
       <div id="shelf" className="shelf relative mx-auto mt-14 grid max-w-md grid-cols-2 gap-x-4 gap-y-12 sm:max-w-[44rem] sm:gap-x-8 lg:mt-20 lg:max-w-[80rem] lg:grid-cols-4 lg:gap-x-10 lg:gap-y-20">
@@ -430,7 +428,7 @@ function Poster({ title, kind, by, brief, img, full, fit, yt, vimeo, href, onPla
   )
 }
 
-// Reel: the owner's temporary video, looping and muted, until the final one is supplied.
+// Reel: the owner's Previous work cut (10 December), 1920 × 1080, 24 s, edited to loop on the same leopard shot.
 function Reel() {
   const video = useRef(null)
   const [playing, setPlaying] = useState(false)
@@ -600,6 +598,7 @@ function Player({ video, onClose }) {
 
 export default function Sections() {
   const [video, setVideo] = useState(null)
+  const [moreFilms, setMoreFilms] = useState(false)
   const [lit, setLit] = useState(0) // the opened-out Horizon tile
   // "Watch the trailer" on Beyond the frame plays the same film as the Homecoming tile in Previous work.
   const playTrailer = () => {
@@ -668,11 +667,11 @@ export default function Sections() {
     <div className="font-albert text-white">
       <main>
       {/* One screen: the story on graphite, the numbers on a white band, the logos on charcoal. */}
-      <section id="about" className="flex min-h-[100svh] flex-col">
+      <section id="about" className="snap flex min-h-[100svh] flex-col">
         {/* Title and story are centred together in the space between the nav (72px) and the numbers, sitting a touch
             above the middle (the extra bottom padding), so the space above the title and below the text match. */}
         <div className="flex flex-1 flex-col items-center justify-center px-6 pb-[calc(1.5rem+4svh)] pt-[calc(72px+1.5rem)] text-center md:px-12">
-          <h2 className="story-rise max-w-6xl text-balance md:max-w-none md:whitespace-nowrap text-[min(2.125rem,7.3vw)] font-semibold leading-[1.02] tracking-[-0.035em] md:text-[clamp(2.125rem,4.5vw,4.4rem)] short:text-[min(3.5rem,4.5vw)]">Independent <br className="md:hidden" />creative collective</h2>
+          <h2 className="story-rise max-w-6xl text-balance md:max-w-none md:whitespace-nowrap text-[min(2.125rem,7.3vw)] font-semibold leading-[1.02] tracking-[-0.035em] md:text-[clamp(2.125rem,4.5vw,4.4rem)] short:text-[min(3.5rem,4.5vw)]">An independent <br className="md:hidden" />creative collective.</h2>
           <div className="mt-9 max-w-2xl space-y-4 text-balance text-[1.0625rem] font-light md:font-extralight leading-[1.4] tracking-[-0.01em] text-white/85 md:mt-11 md:text-[1.25rem] short:mt-8">
             {STORY.map((text) => (
               <p key={text}>
@@ -693,8 +692,8 @@ export default function Sections() {
 
       <Interlude {...INTERLUDES.story} />
 
-      <section id="horizon" className={SECTION}>
-        <Head center title="Horizon to horizon" line="Many capabilities. One conviction. Greatness is not simply created. It is curated." />
+      <section id="horizon" className={`${SECTION} [@media(orientation:portrait)_and_(max-width:1100px)]:pb-10`}>
+        <Head center title="Horizon to horizon" line="Diverse expertise. A shared vision. One studio built to deliver" />
         {/* Two by two on phones and tablets; side by side on desktop, where one tile is opened out. */}
         <div className="mt-16 grid grid-cols-2 gap-3 lg:flex lg:h-[clamp(360px,37vw,560px)]">
           {AREAS.map((a, i) => (
@@ -704,9 +703,10 @@ export default function Sections() {
               data-lit={lit === i}
               onPointerEnter={() => setLit(i)}
               onFocus={() => setLit(i)}
-              className="story-rise group relative block aspect-[2/3] overflow-hidden rounded-2xl sm:aspect-auto sm:h-[clamp(250px,43vw,400px)] lg:h-auto lg:min-w-0 lg:flex-1 lg:transition-[flex-grow] lg:duration-[550ms] lg:data-[lit=true]:flex-[7] motion-reduce:transition-none"
+              style={{ '--r': a.r }}
+              className="story-rise group relative block aspect-[2/3] overflow-hidden rounded-2xl sm:aspect-auto sm:h-[clamp(250px,43vw,400px)] lg:h-auto lg:min-w-0 lg:max-w-[calc(clamp(360px,37vw,560px)*var(--r))] lg:flex-1 lg:transition-[flex-grow] lg:duration-[550ms] lg:data-[lit=true]:flex-[7] motion-reduce:transition-none"
             >
-              <img src={src(a.img)} srcSet={a.srcSet} sizes="(min-width: 1024px) 70vw, 100vw" alt={a.alt} loading="lazy" className={`h-full w-full object-cover ${a.pos}`} />
+              <img src={src(a.img)} srcSet={a.srcSet} sizes="(min-width: 1024px) min(70vw, 900px), 100vw" alt={a.alt} loading="lazy" className={`h-full w-full object-cover ${a.pos}`} />
               <div className="scrim absolute inset-x-0 bottom-0 p-3 pt-14 [--a:.8] sm:p-5 sm:pt-16 md:p-6 md:pt-20 lg:group-data-[lit=false]:p-3 lg:group-data-[lit=false]:pt-16">
                 <h3 className="text-xl font-semibold tracking-tight sm:text-heading lg:group-data-[lit=false]:text-sm">{a.title}</h3>
                 <p className="mt-1 text-xs text-white/80 sm:text-[13px] lg:group-data-[lit=false]:hidden">{a.line}</p>
@@ -723,15 +723,22 @@ export default function Sections() {
 
       <Shelf onPlay={setVideo} />
 
-      <section id="films" className={`${WRAP} pb-16 pt-24 md:pb-24`}>
+      <section id="films" className={`${WRAP} pb-16 pt-24 md:pb-24 [@media(orientation:portrait)_and_(max-width:1100px)]:pb-10`}>
         <Head center title="Previous work" line="Films our team has helped make." />
         <Reel />
         {/* Smaller than Our work, and about as wide as the reel above: 2 across on the narrowest phones (so the title and
             subtext stay readable), 3 from 360px, 4 on tablets, 5 on desktop. Titles and subtexts centred under each poster. */}
-        <div className="mx-auto mt-12 flex max-w-5xl flex-wrap justify-center gap-x-4 gap-y-8 [@media(min-width:360px)_and_(max-width:639px)]:gap-x-3 sm:max-w-[43rem] sm:gap-x-5 md:mt-16 lg:max-w-[60rem] [&>article]:w-[calc((100%-1rem)/2)] [@media(min-width:360px)_and_(max-width:639px)]:[&>article]:w-[calc((100%-1.5rem)/3)] sm:[&>article]:w-[calc((100%-2.5rem)/3)] md:[&>article]:w-[calc((100%-3.75rem)/4)] lg:[&>article]:w-[calc((100%-5rem)/5)]">
-          {FILMS.map((f) => (
+        <div id="film-grid" className="mx-auto mt-12 flex max-w-5xl flex-wrap justify-center gap-x-4 gap-y-8 [@media(min-width:360px)_and_(max-width:639px)]:gap-x-3 sm:max-w-[43rem] sm:gap-x-5 md:mt-16 lg:max-w-[60rem] [&>article]:w-[calc((100%-1rem)/2)] [@media(min-width:360px)_and_(max-width:639px)]:[&>article]:w-[calc((100%-1.5rem)/3)] sm:[&>article]:w-[calc((100%-2.5rem)/3)] md:[&>article]:w-[calc((100%-3.75rem)/4)] lg:[&>article]:w-[calc((100%-5rem)/5)]">
+          {(moreFilms ? FILMS : FILMS.slice(0, FILMS_SHOWN)).map((f) => (
             <Poster key={f.title} {...f} small sizes="(min-width: 1024px) 160px, (min-width: 640px) 160px, (min-width: 360px) 30vw, 45vw" onPlay={setVideo} />
           ))}
+        </div>
+        {/* As in Our work: three rows stand open on desktop, and the rest load only when asked for. */}
+        <div className="mt-12 text-center">
+          <button type="button" aria-expanded={moreFilms} aria-controls="film-grid" onClick={() => setMoreFilms((m) => !m)} className="inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium ring-1 ring-inset ring-white/25 transition-colors duration-300 hover:bg-white hover:text-black">
+            {moreFilms ? 'See less' : 'See more'}
+            <ChevronDown size={16} className={`transition-transform duration-300 ${moreFilms ? 'rotate-180' : ''}`} />
+          </button>
         </div>
       </section>
 

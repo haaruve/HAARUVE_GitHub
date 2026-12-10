@@ -31,15 +31,19 @@ export default function Carousel({ area, onClose }) {
       <button type="button" onClick={() => dialog.current.close()} aria-label="Close" className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur transition-colors duration-300 hover:bg-white hover:text-black md:right-8 md:top-6">
         <X size={20} />
       </button>
-      {/* Phones and tablets: the picture, then the words under it, scrolling. Desktop: words centred on the picture's quiet left side. */}
+      {/* Phones and tablets: the picture, then the words under it; the picture takes whatever height the words leave, so no
+          black is left under them. Scrolls when the words are long. Desktop: words centred on the picture's quiet left side. */}
       <div tabIndex={0} className="h-full overflow-y-auto">
-        <figure className="relative lg:h-full">
-          <img src={src(area.img)} srcSet={area.srcSet} sizes="100vw" alt={area.alt} className={`h-[46dvh] w-full object-cover [mask-image:linear-gradient(black_75%,transparent)] lg:h-full lg:[mask-image:none] ${area.pos}`} />
+        <figure className="relative flex min-h-full flex-col lg:block lg:h-full">
+          <img src={src(area.img)} srcSet={area.srcSet} sizes="100vw" alt={area.alt} className={`min-h-[46dvh] w-full flex-1 object-cover [mask-image:linear-gradient(black_75%,transparent)] lg:h-full lg:[mask-image:none] ${area.pos}`} />
           <figcaption className="scrim [--a:.9] [--dir:to_left] [--e:70%] px-6 pb-12 pt-4 md:px-12 lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:w-[min(42rem,56%)] lg:flex-col lg:overflow-y-auto lg:py-20 lg:pl-16 lg:pr-24">
             <div className="max-w-xl lg:my-auto">
               <h2 className="text-title">{area.title}</h2>
               <p className="mt-3 text-[15px] text-white/70">{area.line}</p>
-              <p className="mt-4 text-lg leading-snug text-white">{area.about}</p>
+              {/* The first paragraph is the lead; the rest are the detail, smaller and quieter. */}
+              {area.about.split('\n\n').map((para, i) => (
+                <p key={i} className={i ? 'mt-3 text-[15px] leading-relaxed text-white/75' : 'mt-4 text-lg leading-snug text-white'}>{para}</p>
+              ))}
               {/* The next step: the work itself, or a conversation. */}
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href={area.work} onClick={(e) => (e.preventDefault(), onClose(area.work))} className={BUTTON}>

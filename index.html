@@ -21,8 +21,16 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,200..700;1,300&display=swap" rel="stylesheet" />
-    <link rel="preload" as="image" href="assets/hero-poster.jpg" />
+    <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,200..700;1,300&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,200..700;1,300&display=swap" rel="stylesheet" /></noscript>
+    <link rel="preload" as="image" type="image/webp" href="assets/hero-wide-poster.webp" media="(min-aspect-ratio: 1001/1000)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="assets/hero-tall-poster.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
+    <!-- The landing film's first frame, painted from the HTML alone: it is up before any script, on any connection. -->
+    <style>
+      html { background: #000; }
+      #root:empty { height: 100svh; background: #000 url(assets/hero-wide-poster.webp) center / cover no-repeat; }
+      @media (max-aspect-ratio: 1/1) { #root:empty { background-image: url(assets/hero-tall-poster.webp); } }
+    </style>
     <title>HAARUVE · Films, brands, AI and production · Bengaluru</title>
   </head>
   <body>

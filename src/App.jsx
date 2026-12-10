@@ -1,12 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import Home from './Home.jsx'
 import useViewportVideo from './useOffscreenPause.js'
 import { REDUCED, SKIP } from './ui.js'
 import { CONTACT } from './content.js'
 
-// The owner's 8-second brand reveal: 1080p, no sound, about 4 MB. It ends on the HAARUVE wordmark and loops.
-const VIDEO_URL = 'assets/hero.mp4'
+// The owner's landing film comes in two cuts made for their screens: wide for landscape, vertical for portrait (never
+// a crop of the other). Each loops on the HAARUVE wordmark, so the poster (its first frame, about 15 KB, also painted
+// by index.html before any script) shows at once and the film takes over without a jump. Only one file is downloaded:
+// - a fast connection streams 1080p (4.9 MB), or 720p (1.8 MB) on a screen too small to show the difference;
+// - a slow one (Chrome's 3G label or Data Saver; Safari reports nothing) keeps the wordmark still while the 720p copy
+//   downloads whole, then plays it from memory, so the film never freezes midway. A 1080p stream that has not started
+//   within 4 seconds, or stops to buffer, falls back to the same. Chrome's downlink figure is too rough to trust.
+// - on 2G the wordmark still stays, and no film is downloaded.
+const TALL = matchMedia('(max-aspect-ratio: 1/1)')
+const film = (tall, low) => {
+  const c = navigator.connection // Chrome and Android only
+  const slow = low || !!(c && (c.saveData || /3g/.test(c.effectiveType)))
+  const small = Math.max(innerWidth, innerHeight) * devicePixelRatio <= 1400
+  const kind = tall ? 'tall' : 'wide'
+  const file = c && /2g/.test(c.effectiveType) ? null : `assets/hero-${kind}-${slow || small ? 720 : 1080}.mp4`
+  return { file, whole: slow && !REDUCED, poster: `assets/hero-${kind}-poster.webp` }
+}
 
 // The HAARUVE wordmark is the way home, so there is no Home link. Each link lands on the start of its section.
 export const NAV_LINKS = [['Services', '#horizon'], ['Our work', '#reel'], ['Team', '#team'], ['Contact', '#contact']]
@@ -16,9 +31,37 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false)
   const video = useRef(null)
   const [paused, setPaused] = useState(REDUCED)
-  const [refused, setRefused] = useState(false)
-  const refuse = useCallback(() => setRefused(true), [])
-  const toggleVideo = useViewportVideo(video, refuse)
+  const toggleVideo = useViewportVideo(video)
+  // A tablet turned on its side swaps to the other cut.
+  const [tall, setTall] = useState(TALL.matches)
+  useEffect(() => {
+    const turn = () => setTall(TALL.matches)
+    TALL.addEventListener('change', turn)
+    return () => TALL.removeEventListener('change', turn)
+  }, [])
+  const [low, setLow] = useState(false)
+  const pick = useMemo(() => film(tall, low), [tall, low])
+  const [held, setHeld] = useState(null) // the whole 720p film in memory, on slow connections
+  useEffect(() => {
+    if (!pick.whole || !pick.file) return
+    let url, live = true
+    fetch(pick.file).then((r) => r.blob()).then((b) => live && setHeld((url = URL.createObjectURL(b)))).catch(() => {})
+    return () => { live = false; setHeld(null); if (url) URL.revokeObjectURL(url) }
+  }, [pick])
+  const filmSrc = pick.whole ? held ?? undefined : pick.file ?? undefined
+  // Back to the wordmark still (unloading the stream) while the lighter copy downloads whole.
+  const stalled = () => {
+    if (pick.whole || REDUCED) return
+    const v = video.current
+    v.removeAttribute('src')
+    v.load()
+    setLow(true)
+  }
+  useEffect(() => {
+    if (pick.whole || REDUCED || !pick.file?.includes('-1080')) return
+    const late = setTimeout(() => video.current?.readyState < 3 && stalled(), 4000)
+    return () => clearTimeout(late)
+  }, [pick])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -50,29 +93,24 @@ export default function App() {
   const solid = scrolled && !mobileMenuOpen
 
   return (
-    <header id="home" className="relative h-[100svh] w-full overflow-hidden bg-black font-albert">
+    <header id="home" className="snap relative h-[100svh] w-full overflow-hidden bg-black font-albert">
       <video
         aria-hidden="true"
         tabIndex={-1} /* Firefox otherwise makes the video a Tab stop */
         ref={video}
-        className="hero-film absolute inset-0 h-full w-full object-cover object-center" /* tall screens: see index.css */
-        src={VIDEO_URL}
+        className="absolute inset-0 h-full w-full object-cover object-center"
+        src={filmSrc}
         autoPlay={!REDUCED}
+        preload={REDUCED ? 'none' : 'auto'}
         onPlay={() => setPaused(false)}
         onPause={() => setPaused(true)}
-        onPlaying={() => setRefused(false)}
-        poster="assets/hero-poster.jpg"
+        onWaiting={(e) => e.currentTarget.currentTime > 0.5 && stalled()} /* stopped to buffer: wait for the whole lighter copy */
+        poster={pick.poster}
         muted
         loop
         playsInline
       />
-      {/* Autoplay refused (iPhone Low Power Mode, data savers): the same film as a moving picture, which needs no tap. */}
-      {refused && (
-        <picture>
-          <source media="(max-aspect-ratio: 4/5)" srcSet="assets/hero-loop-tall.webp" />
-          <img src="assets/hero-loop-wide.webp" alt="" className="hero-film absolute inset-0 h-full w-full object-cover object-center" />
-        </picture>
-      )}
+      {/* Autoplay refused (Low Power Mode, data savers) or reduced motion: the wordmark poster stays, a still of the film. */}
       {/* Eased shading: a little at the top for the nav, and a short fade at the bottom into the black page below. */}
       <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 top-0 h-[22%] [--a:.45] [--dir:to_top]" />
       <div aria-hidden="true" className="scrim pointer-events-none absolute inset-x-0 bottom-0 h-[22%]" />

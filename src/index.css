@@ -96,6 +96,28 @@ body {
     animation: fadeSlideUp 0.7s var(--ease-out) backwards;
     animation-delay: calc(var(--i) * 90ms);
   }
+  /* The same for Previous work, past its first 15 posters (FILMS_SHOWN). */
+  #film-grid > article:nth-child(n + 16) { animation: fadeSlideUp 0.7s var(--ease-out) backwards; }
+  #film-grid > article:nth-child(17) { animation-delay: 90ms; }
+  #film-grid > article:nth-child(18) { animation-delay: 180ms; }
+}
+
+/* Gentle section snapping, mouse and trackpad only: when a scroll comes to rest near the start of a full-screen
+   section, the page settles onto it. Proximity, never mandatory: long sections scroll freely and nothing is held.
+   Touch screens and reduced motion scroll as normal. Only full-screen sections carry a snap point (.snap; .snap-wide
+   where a section is full screen on wide landscape screens only). */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+  .snap {
+    scroll-snap-align: start;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (orientation: landscape) {
+  .snap-wide {
+    scroll-snap-align: start;
+  }
 }
 
 /* Gliding anchor jumps. */
@@ -197,17 +219,5 @@ body {
 @keyframes drift {
   20%, 70% { opacity: 0.9; }
   to { transform: translate(var(--x), -140px); opacity: 0; }
-}
-
-/* Tall screens would crop the wordmark in the landing film, so there it sits in a 4:5 window, melting into black. */
-@media (max-aspect-ratio: 4/5) {
-  .hero-film {
-    top: 50%;
-    bottom: auto;
-    height: 125vw;
-    translate: 0 -50%;
-    -webkit-mask-image: linear-gradient(transparent, black 18%, black 82%, transparent);
-    mask-image: linear-gradient(transparent, black 18%, black 82%, transparent);
-  }
 }
 
